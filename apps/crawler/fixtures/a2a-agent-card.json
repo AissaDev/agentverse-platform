@@ -1,0 +1,17 @@
+{
+  "name": "Example Documentation Agent",
+  "description": "A fixture representing an agent that searches public documentation.",
+  "url": "https://agent.example.org/a2a",
+  "skills": [
+    {
+      "id": "documentation-search",
+      "name": "Documentation search",
+      "description": "Search public product documentation."
+    },
+    {
+      "id": "summarization",
+      "name": "Summarization",
+      "description": "Summarize public documents."
+    }
+  ]
+}
