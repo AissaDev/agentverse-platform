@@ -1,0 +1,27 @@
+# Java / Maven
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / React
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.venv/
+**/venv/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# Editors / operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
