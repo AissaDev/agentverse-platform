@@ -4,7 +4,7 @@
 
 - Docker Desktop with Docker Compose enabled (recommended local path)
 - Git
-- Optional for running individual components: JDK 25, Maven 3.9+, Python 3.13, and Node.js 22
+- Optional for running components individually: JDK 25, Maven 3.9+, Python 3.14, and Node.js 24 LTS
 
 ## Start the initial application
 
@@ -18,9 +18,9 @@ Wait for the API and web containers to become healthy, then open:
 - Discovery API: http://localhost:8080/api/v1/resources
 - Health: http://localhost:8080/actuator/health
 
-PostgreSQL is exposed on port 5432 for local debugging. The default development password is not suitable for deployment. For local override, set POSTGRES_PASSWORD before running Compose.
+PostgreSQL is exposed on port 5432 for local debugging. The default development password is not suitable for deployment. For a local override, set POSTGRES_PASSWORD before running Compose.
 
-The database migration inserts three clearly labelled demo entries. They are not live agents, MCP servers, or API integrations.
+The migration inserts three clearly labelled demo entries. They are not live agents, MCP servers, or API integrations.
 
 To stop the stack:
 
@@ -34,7 +34,7 @@ The optional OpenSearch service can be started with:
 
     docker compose --profile search up --build
 
-OpenSearch is included as an optional local dependency for the planned search-index adapter. The first API implementation queries PostgreSQL directly; the OpenSearch projection is not wired into query handling yet.
+OpenSearch is included as an optional local dependency for the planned search-index adapter. The first API implementation queries PostgreSQL directly; the OpenSearch projection is not yet wired into query handling.
 
 ## Run API tests without Docker
 
@@ -48,7 +48,7 @@ The test profile uses an in-memory H2 database with a schema and fixture separat
 
 From apps/crawler:
 
-    py -3.13 -m venv .venv
+    py -3.14 -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -r requirements-dev.txt
     $env:PYTHONPATH = "src"
