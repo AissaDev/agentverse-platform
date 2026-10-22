@@ -24,13 +24,13 @@ jobs:
         run: mvn -B -f apps/api/pom.xml test
 
   crawler:
-    name: Crawler parser tests (Python 3.13)
+    name: Crawler parser tests (Python 3.14)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: pip
           cache-dependency-path: apps/crawler/requirements-dev.txt
       - name: Install test dependencies
@@ -39,7 +39,7 @@ jobs:
         run: python -m pytest apps/crawler/tests
 
   web:
-    name: Frontend production build (Node 22)
+    name: Frontend production build (Node 24 LTS)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
       - name: Build frontend
