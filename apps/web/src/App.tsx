@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 type Resource = {
   id: string;
@@ -164,7 +165,7 @@ export default function App() {
                 </div>
                 <div className="resource-side">
                   <span className="demo-status">{resource.verificationStatus}</span>
-                  <button className="details-button" onClick={() => setSelectedResource(resource)}>Details <span>↗</span></button>
+                  <button className="details-button" type="button" onClick={() => setSelectedResource(resource)}>Details <span>↗</span></button>
                 </div>
               </article>
             ))}
