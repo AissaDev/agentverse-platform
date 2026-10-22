@@ -77,6 +77,18 @@ def normalize_descriptor(payload: dict[str, Any], source_url: str) -> dict[str, 
     if not isinstance(payload, dict):
         raise DescriptorError("descriptor root must be a JSON object")
 
+    is_openapi = "openapi" in payload or "swagger" in payload
+    is_a2a = isinstance(payload.get("skills"), list) and isinstance(payload.get("url"), str)
+    is_mcp = (
+        isinstance(payload.get("tools"), list)
+        or "packages" in payload
+        or "remotes" in payload
+    )
+    if not (is_openapi or is_a2a or is_mcp):
+        raise DescriptorError(
+            "unsupported descriptor: expected A2A Agent Card, MCP metadata, or OpenAPI"
+        )
+
     name = payload.get("name")
     if not isinstance(name, str) or not name.strip():
         info = payload.get("info")
@@ -97,7 +109,7 @@ def normalize_descriptor(payload: dict[str, Any], source_url: str) -> dict[str, 
     endpoint_url: str | None = None
     homepage_url: str | None = None
 
-    if "openapi" in payload or "swagger" in payload:
+    if is_openapi:
         resource_type, protocol = "OPENAPI_API", "OPENAPI"
         servers = payload.get("servers", [])
         if isinstance(servers, list) and servers and isinstance(servers[0], dict):
@@ -123,13 +135,13 @@ def normalize_descriptor(payload: dict[str, Any], source_url: str) -> dict[str, 
                     break
         homepage_url = safe_source_url
 
-    elif isinstance(payload.get("skills"), list) and isinstance(payload.get("url"), str):
+    elif is_a2a:
         resource_type, protocol = "A2A_AGENT", "A2A"
         endpoint_url = validate_http_url(payload["url"], "url")
         capabilities = _capability_names(payload["skills"])
         homepage_url = safe_source_url
 
-    elif isinstance(payload.get("tools"), list) or "packages" in payload or "remotes" in payload:
+    else:
         resource_type, protocol = "MCP_SERVER", "MCP"
         capabilities = _capability_names(payload.get("tools", []))
         repository = payload.get("repository")
@@ -139,9 +151,6 @@ def normalize_descriptor(payload: dict[str, Any], source_url: str) -> dict[str, 
                 homepage_url = validate_http_url(repository_url, "repository.url")
         if homepage_url is None:
             homepage_url = safe_source_url
-
-    else:
-        raise DescriptorError("unsupported descriptor: expected A2A Agent Card, MCP metadata, or OpenAPI")
 
     resource_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{resource_type}:{safe_source_url}:{name}"))
     return {
