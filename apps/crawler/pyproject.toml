@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentverse-crawler"
+version = "0.1.0"
+description = "Descriptor normalization core for AgentVerse discovery."
+requires-python = ">=3.13,<3.14"
+dependencies = ["Scrapy==2.19.0"]
+
+[project.scripts]
+agentverse-normalize = "agentverse_crawler.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
