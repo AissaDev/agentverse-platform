@@ -9,13 +9,13 @@ Supported descriptor shapes:
 
 ## Local setup (Windows PowerShell)
 
-    py -3.13 -m venv .venv
+    py -3.14 -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -r requirements-dev.txt
     $env:PYTHONPATH = "src"
-    pytest
+    python -m pytest tests
     python -m agentverse_crawler.cli fixtures/a2a-agent-card.json --source-url https://agent.example.org/.well-known/agent-card.json
 
 ## Security boundary
 
-The normalizer validates descriptor URL syntax and rejects obvious local/private literal addresses. This is not sufficient to make arbitrary outbound HTTP fetching safe. A future fetcher must validate DNS answers, block private/reserved ranges, re-check redirects and connection-time destinations, enforce timeouts/size/domain budgets, and respect applicable source rules. No network fetching is implemented in this milestone.
+The normalizer validates descriptor URL syntax and rejects obvious local/private literal addresses. This is metadata validation, not a network-fetch security boundary. A future fetcher must validate DNS answers, block private/reserved ranges, re-check redirects and connection-time destinations, enforce timeouts/size/domain budgets, and respect applicable source rules. No network fetching is implemented in this milestone.
