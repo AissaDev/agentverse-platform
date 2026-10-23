@@ -21,6 +21,19 @@ The first usable slice is intentionally narrow:
 5. Expose resource details through a versioned REST API documented by OpenAPI.
 6. Run the stack locally through Docker Compose and verify it through automated CI.
 
+## Product roadmap beyond the first vertical slice
+
+AgentVerse is a cross-platform product. The future mobile experience should resemble a marketplace/store for discovering AI agents and tools, with an action chosen from verified resource metadata:
+
+- Offer installation of the publisher's official iOS/Android app when it exists and the store listing is verified.
+- Offer to open a resource in the AgentVerse client when its protocol and capabilities are supported.
+- If the AgentVerse mobile app is not installed, direct the user to the official AgentVerse app listing.
+- Where neither route is supported, show the provider's website or connection instructions rather than promising direct interaction.
+
+Initial direction is a single AgentVerse mobile app containing search/storefront and the Agent Browser/client feature. A separate AgentVerse Browser app can be considered later if justified. Keep the web app responsive in the meantime. The native/cross-platform mobile technology decision is deferred to its own engineering milestone.
+
+See [Mobile experience and app-launch decision](MOBILE_EXPERIENCE.md).
+
 ## Initial source adapters
 
 Implement in this order, after the architecture PR is accepted:
@@ -35,7 +48,7 @@ Implement in this order, after the architecture PR is accepted:
 
 Every adapter must be independently testable, rate-limited, observable, and removable without corrupting canonical records.
 
-## Not in MVP
+## Not in the first MVP
 
 - Claiming exhaustive global coverage.
 - Calling discovered tools or executing agents during crawl.
@@ -45,6 +58,7 @@ Every adapter must be independently testable, rate-limited, observable, and remo
 - A complete Chromium-based browser replacement.
 - Automatic public exposure of private or local-only agents.
 - Marketplace payments, seller payouts, paid rankings, or subscription billing.
+- Native mobile app distribution and deep-link launch; documented as a later product milestone.
 - Mandatory LLM/embedding provider. Keyword search must work before semantic search is enabled.
 - Kubernetes, Kafka, or a large microservice topology before load and reliability measurements justify them.
 
@@ -57,6 +71,7 @@ Each record should keep distinct fields for:
 - **Verification evidence** — exactly what test was performed, when, and with what outcome.
 - **Access requirements** — protocol and authentication requirements, not credentials.
 - **Lifecycle** — active, stale, unavailable, withdrawn, or quarantined.
+- **Publisher app metadata** — official store links, platform, package/bundle identifier, deep-link support and verification provenance, when available.
 
 Do not collapse these into a single "verified" badge.
 
@@ -70,3 +85,4 @@ Do not collapse these into a single "verified" badge.
 - Search results are deterministic for test fixtures, paginated, and expose resource type and source.
 - A failed search-index update can be retried/rebuilt from PostgreSQL.
 - README documents local startup, test commands, configuration, and known limitations.
+
