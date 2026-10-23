@@ -2,7 +2,7 @@
 
 **Universal discovery and interaction platform for AI agents, MCP tools, APIs, and agentic resources.**
 
-AgentVerse combines a cross-ecosystem discovery engine with an Agent Store and an Agent Browser. The crawler finds publicly discoverable resources; the registry normalizes their descriptions and provenance; the search engine helps people and compatible agents discover them; the browser workspace is planned as a secure client for supported interfaces.
+AgentVerse combines a cross-ecosystem discovery engine with an Agent Store and an Agent Browser. The crawler finds publicly discoverable resources; the registry normalizes descriptions and provenance; the search engine helps people and compatible agents discover them; the browser workspace is a planned secure client for supported interfaces.
 
 ## Product areas
 
@@ -10,8 +10,9 @@ AgentVerse combines a cross-ecosystem discovery engine with an Agent Store and a
 - **Discovery Crawler** — incremental discovery of public catalogues, descriptors, documentation and repositories.
 - **Agent Registry** — canonical resource identity, capabilities, provenance, lifecycle and verification evidence.
 - **Discovery API** — versioned REST/JSON search and resource-detail API.
-- **Agent Store** — voluntary publication and, in a later phase, distribution/commercialization.
+- **Agent Store** — publication, discovery, and later distribution/commercialization of third-party agents and tools.
 - **Agent Browser** — secure interaction workspace for compatible agent and tool protocols; not a Chromium replacement.
+- **Mobile AgentVerse** — planned marketplace-style experience for discovering agents on phones, opening compatible resources in AgentVerse, or installing a publisher's official app when available.
 
 ## Initial technology baseline
 
@@ -21,10 +22,13 @@ AgentVerse combines a cross-ecosystem discovery engine with an Agent Store and a
 - React 19.3.1 + TypeScript 5.9.3 + Vite 8.3.5; Node.js 24 LTS.
 - Docker Compose for local development; GitHub Actions for CI.
 
+The technology for the future native/cross-platform mobile client has not been chosen yet.
+
 ## Architecture and decisions
 
 - [Technology stack](docs/architecture/TECH_STACK.md)
 - [MVP scope and acceptance criteria](docs/architecture/MVP_SCOPE.md)
+- [Mobile experience and app-launch decision](docs/architecture/MOBILE_EXPERIENCE.md)
 - [ADR-0001: Initial technology stack](docs/decisions/ADR-0001-technology-stack.md)
 - [Contribution workflow](CONTRIBUTING.md)
 - [Local development guide](docs/DEVELOPMENT.md)
@@ -47,9 +51,10 @@ This initial slice includes three clearly-labelled demo resources. They are not 
 - Any future remote fetcher must defend against SSRF, including DNS rebinding, redirects and connection-time destination changes.
 - Secrets and private data are never placed in public resource metadata.
 - A listed resource is not automatically a verified or callable resource.
+- Mobile app links and publisher identity must be verified before presenting an app as official.
 
 ## Development status
 
-The repository now contains the initial runnable vertical slice: a read-only resource search API backed by PostgreSQL, a descriptor normalizer with fixture tests, and the first React search UI. The live network crawler, OpenSearch query adapter, publication write API, Agent Store commerce, and Agent Browser connection flows are not implemented yet.
+The initial runnable vertical slice contains a read-only resource search API backed by PostgreSQL, a descriptor normalizer with fixture tests, and the first React search UI. The live network crawler, OpenSearch query adapter, publication write API, Agent Store commerce, mobile app, and Agent Browser connection flows remain to be implemented.
 
-All feature work goes through a short-lived branch and pull request targeting `main`. The maintainer reviews and tests before merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
+All feature work goes through a short-lived branch and pull request targeting the main branch. The maintainer reviews and tests before merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
