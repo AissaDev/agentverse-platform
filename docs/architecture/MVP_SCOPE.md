@@ -23,14 +23,19 @@ The first usable slice is intentionally narrow:
 
 ## Product roadmap beyond the first vertical slice
 
-AgentVerse is a cross-platform product. The future mobile experience should resemble a marketplace/store for discovering AI agents and tools, with an action chosen from verified resource metadata:
+AgentVerse is a cross-platform product with two complementary mobile apps:
 
-- Offer installation of the publisher's official iOS/Android app when it exists and the store listing is verified.
-- Offer to open a resource in the AgentVerse client when its protocol and capabilities are supported.
-- If the AgentVerse mobile app is not installed, direct the user to the official AgentVerse app listing.
-- Where neither route is supported, show the provider's website or connection instructions rather than promising direct interaction.
+- **AgentVerse Mobile:** a marketplace/discovery app where users search agents and tools, inspect resource profiles and choose how to access them.
+- **Agent Browser Mobile:** a dedicated client app for opening and interacting with agents/tools whose protocols and capabilities it supports.
 
-Initial direction is a single AgentVerse mobile app containing search/storefront and the Agent Browser/client feature. A separate AgentVerse Browser app can be considered later if justified. Keep the web app responsive in the meantime. The native/cross-platform mobile technology decision is deferred to its own engineering milestone.
+From a resource page in AgentVerse Mobile, the primary action should depend on verified metadata and client compatibility:
+
+- If the publisher has a verified official mobile app, offer its official Apple App Store or Google Play listing, or open the installed app through a verified app/universal link.
+- If the publisher has no app of its own but Agent Browser supports the resource, offer **Open with Agent Browser** when installed.
+- If Agent Browser is not installed, offer **Install Agent Browser** through its official store listing. Resume the selected resource after installation only when the platform's supported hand-off flow allows it; otherwise give the user a clear route back to AgentVerse.
+- If the resource is incompatible with Agent Browser, show the provider's website or connection requirements rather than promising direct interaction.
+
+Treat these as two connected products with distinct responsibilities. Shared API contracts or domain code may be reused, while the native/cross-platform frameworks and packaging strategy are decided in a dedicated engineering milestone. Keep the existing React web experience responsive in the meantime.
 
 See [Mobile experience and app-launch decision](MOBILE_EXPERIENCE.md).
 
@@ -58,7 +63,7 @@ Every adapter must be independently testable, rate-limited, observable, and remo
 - A complete Chromium-based browser replacement.
 - Automatic public exposure of private or local-only agents.
 - Marketplace payments, seller payouts, paid rankings, or subscription billing.
-- Native mobile app distribution and deep-link launch; documented as a later product milestone.
+- Native mobile app distribution and app-to-app deep-link hand-off; documented as a later product milestone.
 - Mandatory LLM/embedding provider. Keyword search must work before semantic search is enabled.
 - Kubernetes, Kafka, or a large microservice topology before load and reliability measurements justify them.
 
@@ -72,6 +77,7 @@ Each record should keep distinct fields for:
 - **Access requirements** — protocol and authentication requirements, not credentials.
 - **Lifecycle** — active, stale, unavailable, withdrawn, or quarantined.
 - **Publisher app metadata** — official store links, platform, package/bundle identifier, deep-link support and verification provenance, when available.
+- **Agent Browser compatibility** — supported protocols/capabilities, hand-off route version and last verification evidence.
 
 Do not collapse these into a single "verified" badge.
 
@@ -85,4 +91,3 @@ Do not collapse these into a single "verified" badge.
 - Search results are deterministic for test fixtures, paginated, and expose resource type and source.
 - A failed search-index update can be retried/rebuilt from PostgreSQL.
 - README documents local startup, test commands, configuration, and known limitations.
-
