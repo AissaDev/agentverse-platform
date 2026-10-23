@@ -21,6 +21,24 @@ The first usable slice is intentionally narrow:
 5. Expose resource details through a versioned REST API documented by OpenAPI.
 6. Run the stack locally through Docker Compose and verify it through automated CI.
 
+## Product roadmap beyond the first vertical slice
+
+AgentVerse is a cross-platform product with two complementary mobile apps:
+
+- **AgentVerse Mobile:** a marketplace/discovery app where users search agents and tools, inspect resource profiles and choose how to access them.
+- **Agent Browser Mobile:** a dedicated client app for opening and interacting with agents/tools whose protocols and capabilities it supports.
+
+From a resource page in AgentVerse Mobile, the primary action should depend on verified metadata and client compatibility:
+
+- If the publisher has a verified official mobile app, offer its official Apple App Store or Google Play listing, or open the installed app through a verified app/universal link.
+- If the publisher has no app of its own but Agent Browser supports the resource, offer **Open with Agent Browser** when installed.
+- If Agent Browser is not installed, offer **Install Agent Browser** through its official store listing. Resume the selected resource after installation only when the platform's supported hand-off flow allows it; otherwise give the user a clear route back to AgentVerse.
+- If the resource is incompatible with Agent Browser, show the provider's website or connection requirements rather than promising direct interaction.
+
+Treat these as two connected products with distinct responsibilities. Shared API contracts or domain code may be reused, while the native/cross-platform frameworks and packaging strategy are decided in a dedicated engineering milestone. Keep the existing React web experience responsive in the meantime.
+
+See [Mobile experience and app-launch decision](MOBILE_EXPERIENCE.md).
+
 ## Initial source adapters
 
 Implement in this order, after the architecture PR is accepted:
@@ -35,7 +53,7 @@ Implement in this order, after the architecture PR is accepted:
 
 Every adapter must be independently testable, rate-limited, observable, and removable without corrupting canonical records.
 
-## Not in MVP
+## Not in the first MVP
 
 - Claiming exhaustive global coverage.
 - Calling discovered tools or executing agents during crawl.
@@ -45,6 +63,7 @@ Every adapter must be independently testable, rate-limited, observable, and remo
 - A complete Chromium-based browser replacement.
 - Automatic public exposure of private or local-only agents.
 - Marketplace payments, seller payouts, paid rankings, or subscription billing.
+- Native mobile app distribution and app-to-app deep-link hand-off; documented as a later product milestone.
 - Mandatory LLM/embedding provider. Keyword search must work before semantic search is enabled.
 - Kubernetes, Kafka, or a large microservice topology before load and reliability measurements justify them.
 
@@ -57,6 +76,8 @@ Each record should keep distinct fields for:
 - **Verification evidence** — exactly what test was performed, when, and with what outcome.
 - **Access requirements** — protocol and authentication requirements, not credentials.
 - **Lifecycle** — active, stale, unavailable, withdrawn, or quarantined.
+- **Publisher app metadata** — official store links, platform, package/bundle identifier, deep-link support and verification provenance, when available.
+- **Agent Browser compatibility** — supported protocols/capabilities, hand-off route version and last verification evidence.
 
 Do not collapse these into a single "verified" badge.
 
