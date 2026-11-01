@@ -36,6 +36,25 @@ The optional OpenSearch service can be started with:
 
 OpenSearch is included as an optional local dependency for the planned search-index adapter. The first API implementation queries PostgreSQL directly; the OpenSearch projection is not yet wired into query handling.
 
+## Authenticated resource ingestion
+
+The internal ingestion endpoint is `POST /api/v1/ingestion/resources`. It is disabled unless the API is configured with `AGENTVERSE_INGESTION_API_KEY`.
+
+For a local end-to-end run, set a long random secret in the same PowerShell session before starting Docker Compose:
+
+    $env:AGENTVERSE_INGESTION_API_KEY = "replace-with-a-long-random-secret"
+    docker compose up --build
+
+In the crawler's PowerShell session, set the exact same value and submit a local descriptor:
+
+    $env:AGENTVERSE_INGESTION_API_KEY = "replace-with-a-long-random-secret"
+    $env:PYTHONPATH = "src"
+    python -m agentverse_crawler.cli fixtures/a2a-agent-card.json --source-url https://agent.example.org/.well-known/agent-card.json --api-url http://localhost:8080/api/v1/ingestion/resources
+
+The crawler sends the key in the `X-AgentVerse-Ingestion-Key` request header. Do not commit real secrets to the repository, put them in URLs, or expose the development Compose configuration to an untrusted network. Non-local registry URLs must use HTTPS.
+
+A successful first submission returns HTTP 201; a repeated submission for the same `sourceUrl` returns HTTP 200 and updates the existing record. Ingestion always sets the resource status to `DISCOVERED`; verification requires a separate process and evidence.
+
 ## Run API tests without Docker
 
 From the repository root:
@@ -44,7 +63,7 @@ From the repository root:
 
 The test profile uses an in-memory H2 database with a schema and fixture separate from the PostgreSQL migration.
 
-## Run crawler normalization tests
+## Run crawler tests
 
 From apps/crawler:
 
@@ -54,12 +73,11 @@ From apps/crawler:
     $env:PYTHONPATH = "src"
     python -m pytest tests
 
-Normalize the example A2A descriptor:
+Normalize the example A2A descriptor without sending it to the API:
 
-    $env:PYTHONPATH = "src"
     python -m agentverse_crawler.cli fixtures/a2a-agent-card.json --source-url https://agent.example.org/.well-known/agent-card.json
 
-The crawler currently accepts a local JSON descriptor and normalizes it. It does not fetch URLs from the network yet.
+The crawler currently reads a local JSON descriptor, normalizes it and can optionally submit its metadata to the authenticated API. It does not fetch URLs from the network yet.
 
 ## Run the frontend without Docker
 
@@ -74,7 +92,7 @@ The Vite dev server proxies API requests to http://localhost:8080, so start Post
 
 - Search is basic PostgreSQL substring matching. The OpenSearch-backed relevance and semantic retrieval path comes later.
 - Demo records are examples and deliberately have no live endpoint.
-- No public ingestion/write endpoint is exposed.
+- There is no anonymous/public ingestion endpoint. The internal write endpoint requires a configured shared secret.
 - Crawler network fetching, source scheduling, deduplication against a live global index, and discovery adapters are not implemented yet.
 - Agent Browser connectivity, provider OAuth, credential vaulting, and tool invocation are out of scope for this slice.
 - Do not expose the development Compose configuration to an untrusted network.
