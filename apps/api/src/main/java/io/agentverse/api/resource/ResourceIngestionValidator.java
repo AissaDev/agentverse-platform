@@ -121,7 +121,8 @@ final class ResourceIngestionValidator {
         String scheme = uri.getScheme();
         String host = uri.getHost();
         if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
-                || host == null || uri.getRawUserInfo() != null\n                || (uri.getPort() != -1 && (uri.getPort() < 1 || uri.getPort() > 65535))) {
+                || host == null || uri.getRawUserInfo() != null
+                || (uri.getPort() != -1 && (uri.getPort() < 1 || uri.getPort() > 65535))) {
             throw new IllegalArgumentException(field + " must be an HTTP(S) URL with a host and no embedded credentials");
         }
 
