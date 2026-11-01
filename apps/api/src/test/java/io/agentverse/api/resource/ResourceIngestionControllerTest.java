@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 class ResourceIngestionControllerTest {
     private static final String ENDPOINT = "/api/v1/ingestion/resources";
-    private static final String API_KEY = "test-ingestion-secret";
+    private static final String API_KEY = "test-ingestion-secret-with-at-least-32-bytes";
 
     @Autowired
     private MockMvc mockMvc;
