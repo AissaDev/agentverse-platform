@@ -30,7 +30,7 @@ In another PowerShell session, set the same environment variable and submit:
     $env:PYTHONPATH = "src"
     python -m agentverse_crawler.cli fixtures/a2a-agent-card.json --source-url https://agent.example.org/.well-known/agent-card.json --api-url http://localhost:8080/api/v1/ingestion/resources
 
-The API key is sent in the `X-AgentVerse-Ingestion-Key` header, not in the URL or command arguments. The API ingestion endpoint is disabled when `AGENTVERSE_INGESTION_API_KEY` is empty. The crawler CLI accepts HTTPS registry URLs, with loopback HTTP allowed for local development. It does not follow redirects when submitting credentials.
+Use a randomly generated secret of at least 32 bytes. The API key is sent in the `X-AgentVerse-Ingestion-Key` header, not in the URL or command arguments. The API ingestion endpoint is disabled when `AGENTVERSE_INGESTION_API_KEY` is empty. The crawler CLI accepts HTTPS registry URLs, with loopback HTTP allowed for local development. It does not follow redirects when submitting credentials.
 
 ## Ingestion behavior
 
