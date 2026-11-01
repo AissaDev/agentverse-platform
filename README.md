@@ -56,7 +56,7 @@ This initial slice includes three clearly-labelled demo resources. They are not 
 - A listed resource is not automatically a verified or callable resource.
 - Publisher app links, Agent Browser hand-off links and publisher identity must be validated before launch.
 - The Agent Browser must check protocol compatibility and obtain required authorization; discovery alone never grants permission to call a resource.
-- Registry ingestion is a separate, shared-secret-protected operation and is disabled when no ingestion key is configured.
+- Registry ingestion is a separate, shared-secret-protected operation, requires a secret of at least 32 bytes, and is disabled when no ingestion key is configured.
 
 ## Development status
 
