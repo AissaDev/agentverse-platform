@@ -40,7 +40,7 @@ OpenSearch is included as an optional local dependency for the planned search-in
 
 The internal ingestion endpoint is `POST /api/v1/ingestion/resources`. It is disabled unless the API is configured with `AGENTVERSE_INGESTION_API_KEY`.
 
-For a local end-to-end run, set a long random secret in the same PowerShell session before starting Docker Compose:
+For a local end-to-end run, generate a random secret of at least 32 bytes and set it in the same PowerShell session before starting Docker Compose:
 
     $env:AGENTVERSE_INGESTION_API_KEY = "replace-with-a-long-random-secret"
     docker compose up --build
