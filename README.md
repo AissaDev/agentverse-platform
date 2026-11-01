@@ -56,9 +56,10 @@ This initial slice includes three clearly-labelled demo resources. They are not 
 - A listed resource is not automatically a verified or callable resource.
 - Publisher app links, Agent Browser hand-off links and publisher identity must be validated before launch.
 - The Agent Browser must check protocol compatibility and obtain required authorization; discovery alone never grants permission to call a resource.
+- Registry ingestion is a separate, shared-secret-protected operation and is disabled when no ingestion key is configured.
 
 ## Development status
 
-The initial runnable vertical slice contains a read-only resource search API backed by PostgreSQL, a descriptor normalizer with fixture tests, and the first React search UI. The live network crawler, OpenSearch query adapter, publication write API, Agent Store commerce, both mobile apps, and Agent Browser connection flows remain to be implemented.
+The initial runnable vertical slice now includes a read-only resource search API, a descriptor normalizer, and a shared-secret-protected ingestion API with source-URL deduplication. The crawler can submit normalized local descriptors to the API. Network crawling, source adapters, OpenSearch query integration, Agent Store commerce, both mobile apps, and Agent Browser connection flows remain to be implemented.
 
 All feature work goes through a short-lived branch and pull request targeting the main branch. The maintainer reviews and tests before merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
