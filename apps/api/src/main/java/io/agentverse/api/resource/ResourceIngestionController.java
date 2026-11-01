@@ -43,8 +43,8 @@ public class ResourceIngestionController {
     }
 
     private void authorize(String providedApiKey) {
-        if (expectedApiKey.isBlank()) {
-            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Resource ingestion is not configured");
+        if (expectedApiKey.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Resource ingestion requires a configured secret of at least 32 bytes");
         }
         if (providedApiKey == null || !MessageDigest.isEqual(
                 expectedApiKey.getBytes(StandardCharsets.UTF_8),
