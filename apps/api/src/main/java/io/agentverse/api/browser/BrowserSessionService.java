@@ -135,9 +135,11 @@ public class BrowserSessionService {
         if (requested == null || requested.isEmpty() || requested.size() > 20) {
             throw new IllegalArgumentException("between 1 and 20 explicit permissions are required");
         }
+        if (requested.stream().anyMatch(value -> value == null || !PERMISSION.matcher(value).matches())) {
+            throw new IllegalArgumentException("permissions must be unique lowercase scope identifiers");
+        }
         List<String> normalized = requested.stream().distinct().sorted().toList();
-        if (normalized.size() != requested.size() || normalized.stream().anyMatch(value ->
-                value == null || !PERMISSION.matcher(value).matches())) {
+        if (normalized.size() != requested.size()) {
             throw new IllegalArgumentException("permissions must be unique lowercase scope identifiers");
         }
         return normalized;
