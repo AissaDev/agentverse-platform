@@ -103,11 +103,26 @@ class BrowserSessionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.state", is("CONSENTED")))
                 .andExpect(jsonPath("$.consentedAt").isNotEmpty());
+
+        Integer activeGrants = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM agent_browser_permission_grant WHERE session_id = ? AND state = 'ACTIVE'",
+                Integer.class, sessionId);
+        org.assertj.core.api.Assertions.assertThat(activeGrants).isEqualTo(2);
+        Integer grantsForAnotherPrincipal = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM agent_browser_permission_grant WHERE session_id = ? AND principal_id = ?",
+                Integer.class, sessionId, "user:bob");
+        org.assertj.core.api.Assertions.assertThat(grantsForAnotherPrincipal).isZero();
+
         mockMvc.perform(post(ENDPOINT + "/" + sessionId + "/revoke")
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", PRINCIPAL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.state", is("REVOKED")));
+
+        Integer revokedGrants = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM agent_browser_permission_grant WHERE session_id = ? AND state = 'REVOKED' AND revoked_at IS NOT NULL",
+                Integer.class, sessionId);
+        org.assertj.core.api.Assertions.assertThat(revokedGrants).isEqualTo(2);
 
         Integer auditEvents = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM agent_browser_audit_event WHERE session_id = ?", Integer.class, sessionId);

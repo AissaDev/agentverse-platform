@@ -76,6 +76,7 @@ public class BrowserSessionService {
                     WHERE id = ? AND principal_id = ? AND state = 'CREATED'
                     """, Timestamp.from(now.toInstant()), sessionId, principal);
             if (expired == 1) {
+                expireGrants(sessionId, now);
                 appendAudit(sessionId, principal, "SESSION_EXPIRED", "session expired before consent");
             }
             return find(sessionId, principal);
@@ -92,7 +93,8 @@ public class BrowserSessionService {
         if (updated != 1) {
             throw new IllegalArgumentException("session state changed or session has expired; reload before retrying");
         }
-        appendAudit(sessionId, principal, "CONSENT_GRANTED", "explicit user consent recorded");
+        activateGrants(sessionId, principal, current, now);
+        appendAudit(sessionId, principal, "CONSENT_GRANTED", "explicit user consent recorded; active scoped grants=" + current.permissions().size());
         return find(sessionId, principal);
     }
 
@@ -111,7 +113,12 @@ public class BrowserSessionService {
                 Timestamp.from(now.toInstant()), sessionId, principal
         );
         if (updated == 1) {
-            appendAudit(sessionId, principal, "SESSION_REVOKED", "session access revoked");
+            jdbcTemplate.update("""
+                    UPDATE agent_browser_permission_grant
+                    SET state = 'REVOKED', revoked_at = ?
+                    WHERE session_id = ? AND principal_id = ? AND state = 'ACTIVE'
+                    """, Timestamp.from(now.toInstant()), sessionId, principal);
+            appendAudit(sessionId, principal, "SESSION_REVOKED", "session access and all active scoped grants revoked");
         }
         return find(sessionId, principal);
     }
@@ -134,6 +141,26 @@ public class BrowserSessionService {
                 ),
                 sessionId, principal
         ).stream().findFirst().orElseThrow(() -> new IllegalArgumentException("session not found"));
+    }
+
+    private void activateGrants(String sessionId, String principal, BrowserSessionResponse session, OffsetDateTime now) {
+        for (String scope : session.permissions()) {
+            jdbcTemplate.update("""
+                    INSERT INTO agent_browser_permission_grant
+                        (id, session_id, principal_id, resource_id, permission_scope, state, created_at, expires_at)
+                    VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+                    """,
+                    UUID.randomUUID().toString(), sessionId, principal, session.resourceId(), scope,
+                    Timestamp.from(now.toInstant()), Timestamp.from(session.expiresAt().toInstant()));
+        }
+    }
+
+    private void expireGrants(String sessionId, OffsetDateTime now) {
+        jdbcTemplate.update("""
+                UPDATE agent_browser_permission_grant
+                SET state = 'EXPIRED'
+                WHERE session_id = ? AND state = 'ACTIVE' AND expires_at <= ?
+                """, sessionId, Timestamp.from(now.toInstant()));
     }
 
     private void appendAudit(String sessionId, String actorId, String eventType, String details) {
