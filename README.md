@@ -13,7 +13,7 @@
 
 **AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It aims to provide a neutral discovery registry and, progressively, a secure workspace for interacting with compatible resources.
 
-> **Project status:** early development. The current runnable slice provides a read-only discovery API and a first web interface. Authenticated metadata ingestion is available in an open pull request. This is not a production security product and does not yet execute remote agents or tools.
+> **Project status:** early development. The current runnable slice provides a searchable discovery API and first web interface, authenticated metadata ingestion, and an initial Agent Browser governance control plane. This is not a production security product and does not execute remote agents or tools.
 
 ## Why AgentVerse?
 
@@ -35,7 +35,8 @@ AgentVerse is being built around that distinction:
 | Discovery Crawler | Discover public descriptors and normalize metadata | Local descriptor normalizer; network fetching not implemented |
 | Agent Registry | Canonical identity, provenance, lifecycle and evidence | Initial PostgreSQL read model |
 | Discovery API | Versioned REST/JSON search and details | Initial read API |
-| Authenticated ingestion | Submit normalized metadata to the registry | Pull request #4; CI passing, review/merge pending |
+| Authenticated ingestion | Submit normalized metadata to the registry | Available; shared secret required |
+| Agent Browser governance | Sessions, scoped permissions, explicit consent and audit | Initial control-plane increment; trusted gateway required; execution disabled |
 | Agent Store | Publisher onboarding, publication and later distribution | Planned |
 | Agent Browser | Isolated interaction client for supported protocols | Prototype/reference design; no remote invocation |
 | AgentVerse Mobile | Mobile discovery and resource hand-off | Product design only |
