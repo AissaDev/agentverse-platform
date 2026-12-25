@@ -16,10 +16,11 @@ The first usable slice is intentionally narrow:
 
 1. Collect a small, documented set of public sources and standards-based descriptors.
 2. Parse descriptors into a normalized internal resource model with provenance and observation timestamps.
-3. Store canonical records in PostgreSQL and publish searchable documents into OpenSearch.
-4. Search resources with pagination, filters, and clear source/verification status.
-5. Expose resource details through a versioned REST API documented by OpenAPI.
-6. Run the stack locally through Docker Compose and verify it through automated CI.
+3. Submit normalized discoveries through a shared-secret-protected ingestion endpoint; repeated source URLs update the canonical record.
+4. Store canonical records in PostgreSQL and publish searchable documents into OpenSearch.
+5. Search resources with pagination, filters, and clear source/verification status.
+6. Expose resource details through a versioned REST API documented by OpenAPI.
+7. Run the stack locally through Docker Compose and verify it through automated CI.
 
 ## Product roadmap beyond the first vertical slice
 
@@ -73,7 +74,7 @@ Each record should keep distinct fields for:
 - **Discovery evidence** — where and when the resource was found.
 - **Declared metadata** — what the publisher/descriptor claims.
 - **Observed status** — last crawl, HTTP/descriptor observation, and failure details.
-- **Verification evidence** — exactly what test was performed, when, and with what outcome.
+- **Verification evidence** — exactly what test was performed, when, and with what outcome. Ingestion alone always leaves a resource at `DISCOVERED`.
 - **Access requirements** — protocol and authentication requirements, not credentials.
 - **Lifecycle** — active, stale, unavailable, withdrawn, or quarantined.
 - **Publisher app metadata** — official store links, platform, package/bundle identifier, deep-link support and verification provenance, when available.

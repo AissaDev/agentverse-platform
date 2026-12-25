@@ -15,3 +15,4 @@ CREATE TABLE agent_resource (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+CREATE UNIQUE INDEX uq_agent_resource_source_url ON agent_resource (source_url);
