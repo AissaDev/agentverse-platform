@@ -71,17 +71,27 @@ public class BrowserSessionService {
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         if (!current.expiresAt().isAfter(now)) {
-            jdbcTemplate.update("UPDATE agent_browser_session SET state = 'EXPIRED', updated_at = ? WHERE id = ?",
-                    Timestamp.from(now.toInstant()), sessionId);
-            throw new IllegalArgumentException("session has expired");
+            int expired = jdbcTemplate.update("""
+                    UPDATE agent_browser_session SET state = 'EXPIRED', updated_at = ?
+                    WHERE id = ? AND principal_id = ? AND state = 'CREATED'
+                    """, Timestamp.from(now.toInstant()), sessionId, principal);
+            if (expired == 1) {
+                appendAudit(sessionId, principal, "SESSION_EXPIRED", "session expired before consent");
+            }
+            return find(sessionId, principal);
         }
-        jdbcTemplate.update("""
+
+        int updated = jdbcTemplate.update("""
                 UPDATE agent_browser_session
                 SET state = 'CONSENTED', consented_at = ?, updated_at = ?
-                WHERE id = ? AND principal_id = ? AND state = 'CREATED'
+                WHERE id = ? AND principal_id = ? AND state = 'CREATED' AND expires_at > ?
                 """,
-                Timestamp.from(now.toInstant()), Timestamp.from(now.toInstant()), sessionId, principal
+                Timestamp.from(now.toInstant()), Timestamp.from(now.toInstant()),
+                sessionId, principal, Timestamp.from(now.toInstant())
         );
+        if (updated != 1) {
+            throw new IllegalArgumentException("session state changed or session has expired; reload before retrying");
+        }
         appendAudit(sessionId, principal, "CONSENT_GRANTED", "explicit user consent recorded");
         return find(sessionId, principal);
     }
@@ -94,13 +104,15 @@ public class BrowserSessionService {
             return current;
         }
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-        jdbcTemplate.update("""
+        int updated = jdbcTemplate.update("""
                 UPDATE agent_browser_session SET state = 'REVOKED', updated_at = ?
                 WHERE id = ? AND principal_id = ? AND state <> 'REVOKED'
                 """,
                 Timestamp.from(now.toInstant()), sessionId, principal
         );
-        appendAudit(sessionId, principal, "SESSION_REVOKED", "session access revoked");
+        if (updated == 1) {
+            appendAudit(sessionId, principal, "SESSION_REVOKED", "session access revoked");
+        }
         return find(sessionId, principal);
     }
 
@@ -132,11 +144,9 @@ public class BrowserSessionService {
     }
 
     private List<String> validatePermissions(List<String> requested) {
-        if (requested == null || requested.isEmpty() || requested.size() > 20) {
-            throw new IllegalArgumentException("between 1 and 20 explicit permissions are required");
-        }
-        if (requested.stream().anyMatch(value -> value == null || !PERMISSION.matcher(value).matches())) {
-            throw new IllegalArgumentException("permissions must be unique lowercase scope identifiers");
+        if (requested == null || requested.isEmpty() || requested.size() > 20
+                || requested.stream().anyMatch(value -> value == null || !PERMISSION.matcher(value).matches())) {
+            throw new IllegalArgumentException("between 1 and 20 valid lowercase permission scopes are required");
         }
         List<String> normalized = requested.stream().distinct().sorted().toList();
         if (normalized.size() != requested.size()) {
