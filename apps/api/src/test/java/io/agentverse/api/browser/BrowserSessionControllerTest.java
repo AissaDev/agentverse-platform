@@ -10,6 +10,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -134,6 +137,15 @@ class BrowserSessionControllerTest {
                 "SELECT COUNT(*) FROM agent_browser_audit_event WHERE session_id = ? AND event_type = 'SESSION_EXPIRED'",
                 Integer.class, sessionId);
         org.assertj.core.api.Assertions.assertThat(auditEvents).isEqualTo(1);
+    }
+
+
+    private String sessionIdFrom(String json) {
+        Matcher matcher = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        if (!matcher.find()) {
+            throw new AssertionError("session id missing from response");
+        }
+        return matcher.group(1);
     }
 
     private String requestJson() {
