@@ -69,8 +69,7 @@ class BrowserSessionControllerTest {
                 .andExpect(jsonPath("$.state", is("CREATED")))
                 .andReturn().getResponse().getContentAsString();
 
-        String sessionId = new com.fasterxml.jackson.databind.ObjectMapper()
-                .readTree(response).get("id").asText();
+        String sessionId = response.split("\\\"id\\\":\\\"")[1].split("\\\"")[0];
 
         mockMvc.perform(get(ENDPOINT + "/" + sessionId)
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
