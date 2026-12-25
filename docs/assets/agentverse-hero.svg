@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="620" viewBox="0 0 1440 620" role="img" aria-labelledby="title desc">
+<title id="title">AgentVerse — Governed AI agent ecosystem</title><desc id="desc">A central trust and security hub connects verified AI agents, data services and protected infrastructure.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061326"/><stop offset=".55" stop-color="#0b2440"/><stop offset="1" stop-color="#07101f"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#0b9fd4" stop-opacity=".42"/><stop offset="1" stop-color="#061326" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cyan" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#087da9"/></linearGradient>
+ <linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffd18a"/><stop offset="1" stop-color="#f28a28"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="1440" height="620" rx="28" fill="url(#bg)"/><circle cx="720" cy="300" r="430" fill="url(#glow)"/>
+<g fill="none" stroke="#1b7099" opacity=".34"><ellipse cx="720" cy="300" rx="620" ry="205"/><ellipse cx="720" cy="300" rx="520" ry="165"/><path d="M90 300H1350M720 55V555"/></g>
+<g stroke="#21c5ed" stroke-width="3" fill="none" opacity=".8"><path d="M720 300L260 175M720 300L1180 175M720 300L170 430M720 300L1270 430M720 300L470 85M720 300L970 85"/><path d="M260 175L470 85M1180 175L970 85"/></g>
+<g fill="#4dd8f2"><circle cx="260" cy="175" r="5"/><circle cx="1180" cy="175" r="5"/><circle cx="170" cy="430" r="5"/><circle cx="1270" cy="430" r="5"/><circle cx="470" cy="85" r="5"/><circle cx="970" cy="85" r="5"/></g>
+<g transform="translate(720 300)"><circle r="150" fill="#13bce8" opacity=".08"/><circle r="122" fill="none" stroke="#1bbde9" stroke-width="2" opacity=".6"/><circle r="104" fill="#0b2947" stroke="url(#cyan)" stroke-width="5"/><circle r="88" fill="#0b1c34" stroke="#1b6e9a" stroke-width="2"/><path d="M0 -72L62 -48V8C62 48 32 76 0 92C-32 76 -62 48 -62 8V-48Z" fill="#0b4d70" stroke="#74e6fb" stroke-width="5"/><path d="M-25 0L-7 19L31 -24" fill="none" stroke="#e4fbff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle r="165" fill="none" stroke="#f59e0b" stroke-width="2" opacity=".7" stroke-dasharray="6 14"/></g>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle" fill="#e8f7ff"><text x="720" y="510" font-size="32" font-weight="700" letter-spacing="3">AGENTVERSE</text><text x="720" y="546" font-size="17" fill="#9cc5d9" letter-spacing="1.5">DISCOVER • VERIFY • GOVERN</text></g>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+ <g transform="translate(260 175)"><circle r="54" fill="#0c2945" stroke="#41d6f4" stroke-width="3"/><circle cy="-10" r="18" fill="#c6f4ff"/><rect x="-28" y="12" width="56" height="29" rx="14" fill="#5acde9"/><circle cx="-7" cy="-11" r="3" fill="#062039"/><circle cx="7" cy="-11" r="3" fill="#062039"/><text y="83" fill="#d9f3ff" font-size="18">AI AGENTS</text></g>
+ <g transform="translate(1180 175)"><circle r="54" fill="#0c2945" stroke="#41d6f4" stroke-width="3"/><rect x="-29" y="-25" width="58" height="50" rx="7" fill="#0d6890"/><path d="M-18 -11H18M-18 0H18M-18 11H8" stroke="#baf4ff" stroke-width="4"/><text y="83" fill="#d9f3ff" font-size="18">MCP &amp; APIs</text></g>
+ <g transform="translate(170 430)"><circle r="54" fill="#0c2945" stroke="#f6ad4d" stroke-width="3"/><ellipse cy="-6" rx="25" ry="18" fill="none" stroke="#ffd28c" stroke-width="5"/><path d="M-30 15H30M-22 26H22" stroke="#ffd28c" stroke-width="5"/><text y="83" fill="#d9f3ff" font-size="18">POLICIES</text></g>
+ <g transform="translate(1270 430)"><circle r="54" fill="#0c2945" stroke="#41d6f4" stroke-width="3"/><ellipse cy="-17" rx="24" ry="9" fill="#4ac9e8"/><path d="M-24 -17V18C-24 31 24 31 24 18V-17M-24 0C-24 12 24 12 24 0" fill="none" stroke="#baf4ff" stroke-width="4"/><text y="83" fill="#d9f3ff" font-size="18">DATA &amp; TOOLS</text></g>
+ <g transform="translate(470 85)"><circle r="42" fill="#0c2945" stroke="#41d6f4" stroke-width="3"/><path d="M0 -24L21 -15V7C21 22 9 31 0 35C-9 31 -21 22 -21 7V-15Z" fill="#0c6890" stroke="#baf4ff" stroke-width="3"/><path d="M-9 1L-2 8L12 -8" fill="none" stroke="#fff" stroke-width="4"/><text y="68" fill="#d9f3ff" font-size="15">IDENTITY</text></g>
+ <g transform="translate(970 85)"><circle r="42" fill="#0c2945" stroke="#f6ad4d" stroke-width="3"/><path d="M-22 -13H22V19H-22Z" fill="#9a5a18" stroke="#ffd28c" stroke-width="3"/><path d="M-13 -2H13M-13 8H8" stroke="#fff" stroke-width="3"/><text y="68" fill="#d9f3ff" font-size="15">AUDIT</text></g>
+</g>
+<g fill="#eafaff" opacity=".7"><circle cx="90" cy="80" r="2"/><circle cx="1340" cy="95" r="2"/><circle cx="110" cy="540" r="2"/><circle cx="1330" cy="550" r="2"/><circle cx="620" cy="50" r="2"/><circle cx="850" cy="570" r="2"/></g>
+</svg>
