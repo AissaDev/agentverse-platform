@@ -1,54 +1,46 @@
 # Contributing to AgentVerse
 
-Thank you for contributing. All feature work must be reviewable and testable before it reaches `main`.
+Thank you for helping build an open discovery and trust layer for agentic software. Contributions of code, tests, documentation, threat models, accessibility improvements and protocol interoperability are welcome.
 
-## Workflow
+## Before opening a pull request
 
-1. Inspect the repository state and related architecture decisions before changing code.
-2. Open or update an issue when scope, acceptance criteria, or significant trade-offs need discussion.
-3. Create a short-lived branch from the latest `main`.
-4. Implement the smallest coherent change. Update tests and documentation alongside behavior changes.
-5. Run the relevant formatter, linter, tests, and production build. Record commands and outcomes in the PR.
-6. Review the diff for security, data handling, dependency, migration, and compatibility issues.
-7. Open a pull request against `main`; do not push feature implementation commits directly to `main`.
-8. Address review feedback and keep the PR focused. The maintainer decides when to merge.
+1. Read the README, relevant architecture decision records and [SECURITY.md](SECURITY.md).
+2. Search existing issues and pull requests; open an issue for significant scope or design changes.
+3. Keep changes small, focused and independently reviewable.
+4. Add or update tests and documentation with behavioral changes.
+5. Never include API keys, access tokens, private URLs, real personal data or production records.
 
-## Branch naming
+## Development workflow
 
-Use:
-- `feat/<short-description>` for features
-- `fix/<short-description>` for bug fixes
-- `docs/<short-description>` for documentation
-- `chore/<short-description>` for maintenance
-- `test/<short-description>` for test-only work
+1. Branch from the latest `main`.
+2. Use a short-lived branch named `feat/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>` or `test/<name>`.
+3. Implement the smallest cohesive change.
+4. Run relevant checks and record exact commands and results in the PR.
+5. Review the diff for security, privacy, dependency and migration risks.
+6. Open a pull request to `main`; do not push feature work directly to `main`.
+7. Address review feedback before merge.
 
-Use short-lived branches and PRs. Do not create permanent `develop`, `release`, or `hotfix` branches until the release cadence makes them necessary.
+## Tests
 
-## Commit messages
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for current commands. Do not claim tests passed unless you executed them or can link to the successful CI run for the exact commit.
 
-Use a concise conventional format, for example:
-- `feat(search): add resource search endpoint`
-- `fix(crawler): reject private-address redirects`
-- `docs(architecture): clarify registry lifecycle`
-- `test(parser): cover malformed agent cards`
+## Security-sensitive development
 
-## Pull request requirements
+- Treat external descriptors, tool schemas, agent cards and web pages as untrusted input.
+- Discovery and indexing must never execute tools or agents.
+- Parser checks are not a substitute for SSRF-safe network transport.
+- Future fetchers must defend against private/reserved IPs, DNS rebinding, redirects, proxy configuration and connection-time destination changes.
+- Require explicit, scoped authorization for consequential actions.
+- Do not log secrets or unnecessary sensitive payloads.
+- Add adversarial tests for authentication, authorization, input validation and network boundaries.
 
-A PR should include:
-- Problem and intended outcome
-- Summary of implementation
-- Tests and exact commands executed
-- Risks, security implications, and migration notes
-- Configuration changes and local testing steps, when applicable
-- Screenshots or short recordings for UI changes when useful
+## Pull request checklist
 
-Do not claim tests passed unless they were actually run. If execution is not available, say so and leave the check for CI/local validation.
+- [ ] Scope and user-visible behavior are explained.
+- [ ] Tests are added/updated and exact results are reported.
+- [ ] Documentation and configuration examples are updated.
+- [ ] No secrets, tokens, private information or real customer/patient data are included.
+- [ ] Security and compatibility implications are documented.
+- [ ] Screenshots are included for significant UI changes where useful.
 
-## Security and crawling
-
-- Never commit secrets, tokens, private customer data, or real patient data.
-- Treat all remote descriptors and page content as untrusted input.
-- Never execute discovered tools/agents as part of indexing.
-- Validate remote URLs and redirects against SSRF protections.
-- Respect source terms, access controls, robots directives where applicable, rate limits, and takedown requests.
-- Add tests for security-sensitive URL, parser, authentication, and authorization logic.
+By contributing, you agree that your contributions are submitted under the repository's GNU GPL v3.0-or-later license, unless a file or contribution is explicitly marked otherwise and the maintainers have agreed to that exception.
