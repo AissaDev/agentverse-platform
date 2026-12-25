@@ -13,7 +13,7 @@
 
 **AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It provides a neutral discovery registry and is being extended toward a secure, human-governed workspace for compatible resources.
 
-> **Project status:** early development. The current runnable slice provides a read-only discovery API, a first web interface and authenticated metadata ingestion. It does not execute remote agents or tools.
+> **Project status:** early development. The current runnable slice provides a searchable discovery API and first web interface, authenticated metadata ingestion, and an initial Agent Browser governance control plane. This is not a production security product and does not execute remote agents or tools.
 
 ## Why AgentVerse?
 
@@ -36,6 +36,7 @@ AgentVerse is being built around that distinction:
 | Agent Registry | Canonical identity, provenance, lifecycle and evidence | Initial PostgreSQL read model |
 | Discovery API | Versioned REST/JSON search and details | Initial read API |
 | Authenticated ingestion | Submit normalized metadata to the registry | Implemented; shared-secret protected |
+| Agent Browser governance | Sessions, scoped permissions, explicit consent and audit | Initial control-plane increment; trusted gateway required; execution disabled |
 | Agent Store | Publisher onboarding, publication and later distribution | Planned |
 | Agent Browser | Governed interaction client for supported protocols | Security architecture in progress; remote invocation disabled |
 | AgentVerse Mobile | Mobile discovery and resource hand-off | Product design only |
@@ -82,7 +83,7 @@ A discovered descriptor is **data, never an instruction**. The crawler must not 
 6. Do not place secrets in resource metadata, search indexes, deep links, logs or URLs.
 7. Require explicit, scoped user authorization before consequential tool calls.
 8. Record auditable decisions and access events while minimizing sensitive payloads.
-9. Fail closed: missing identity, expired authorization or unavailable policy checks must deny execution.
+9. Fail closed: missing identity, expired authorization or unavailable policy checks must deny execution.\n10. Trust the principal header only from a separately authenticated gateway; never expose governance endpoints directly to browsers or untrusted networks.\n11. Browser session creation requires an independently VERIFIED resource; ingestion cannot assign that status.
 
 See [Security policy](SECURITY.md) and [ADR-0002: Agent Browser security foundation](docs/decisions/ADR-0002-agent-browser-security-foundation.md).
 
