@@ -1,64 +1,129 @@
-# AgentVerse Platform
+# AgentVerse
 
-**Universal discovery and interaction platform for AI agents, MCP tools, APIs, and agentic resources.**
+<p align="center">
+  <strong>The open discovery and trust layer for the agentic ecosystem.</strong><br/>
+  Discover agents, inspect capabilities and provenance, and govern how compatible tools are accessed.
+</p>
 
-AgentVerse combines a cross-ecosystem discovery engine with an Agent Store and an Agent Browser. The crawler finds publicly discoverable resources; the registry normalizes descriptions and provenance; the search engine helps people and compatible agents discover them. The Agent Browser is a planned secure client for supported interfaces, not a universal browser for every agent.
+<p align="center">
+  <a href="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml"><img src="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0 license" /></a>
+  <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Early development" />
+</p>
+
+**AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It aims to provide a neutral discovery registry and, progressively, a secure workspace for interacting with compatible resources.
+
+> **Project status:** early development. The current runnable slice provides a read-only discovery API and a first web interface. Authenticated metadata ingestion is available in an open pull request. This is not a production security product and does not yet execute remote agents or tools.
+
+## Why AgentVerse?
+
+The agent ecosystem is distributed across frameworks, registries, repositories, MCP servers and APIs. Finding a useful resource is only part of the problem: users also need to understand where it came from, what it declares, what has been observed or tested, which permissions it requests, and whether it is compatible with a controlled client.
+
+AgentVerse is being built around that distinction:
+
+- **Discoverability:** searchable descriptions and capabilities across supported ecosystems.
+- **Provenance:** retain where a resource was found and what its publisher declares.
+- **Evidence-based trust:** separate publisher identity, observed availability, protocol checks and independent verification evidence.
+- **Governed interaction:** discovery never grants permission to call a tool; sensitive actions require authorization and auditable decisions.
+- **Open ecosystem:** build in public with clear interfaces, contribution rules and security boundaries.
 
 ## Product areas
 
-- **Universal Agent Search** — keyword and natural-language discovery across supported sources.
-- **Discovery Crawler** — incremental discovery of public catalogues, descriptors, documentation and repositories.
-- **Agent Registry** — canonical resource identity, capabilities, provenance, lifecycle and verification evidence.
-- **Discovery API** — versioned REST/JSON search and resource-detail API.
-- **Agent Store** — publication, discovery, and later distribution/commercialization of third-party agents and tools.
-- **Agent Browser** — secure interaction workspace for compatible agent and tool protocols; not a Chromium replacement.
-- **AgentVerse Mobile** — planned mobile discovery and marketplace app for finding resources and choosing the right access route.
-- **Agent Browser Mobile** — planned companion mobile client for opening and interacting with supported agents/tools, including from AgentVerse when a publisher has no app of its own.
+| Area | Purpose | Status |
+| --- | --- | --- |
+| Universal Agent Search | Search agents, MCP servers and APIs by capability | Initial web/API slice |
+| Discovery Crawler | Discover public descriptors and normalize metadata | Local descriptor normalizer; network fetching not implemented |
+| Agent Registry | Canonical identity, provenance, lifecycle and evidence | Initial PostgreSQL read model |
+| Discovery API | Versioned REST/JSON search and details | Initial read API |
+| Authenticated ingestion | Submit normalized metadata to the registry | Pull request #4; CI passing, review/merge pending |
+| Agent Store | Publisher onboarding, publication and later distribution | Planned |
+| Agent Browser | Isolated interaction client for supported protocols | Prototype/reference design; no remote invocation |
+| AgentVerse Mobile | Mobile discovery and resource hand-off | Product design only |
+| Agent Browser Mobile | Companion secure client | Product design only |
+| Multi-agent orchestration | Human-governed composition of agent capabilities | Prototype/reference design |
 
-From AgentVerse Mobile, users will be able to install/open a verified publisher app where available. If no publisher app exists, AgentVerse will offer to open the resource with Agent Browser when the required protocol and capabilities are supported, or link to Agent Browser's official store listing if it is not installed. Unsupported resources will show a provider link or connection requirements instead of a false compatibility promise.
+## Architecture at a glance
 
-## Initial technology baseline
+```text
+Public sources / repositories / descriptors
+                  |
+                  v
+       Discovery & normalization
+       (untrusted metadata only)
+                  |
+                  v
+        Canonical Agent Registry
+             PostgreSQL
+                  |
+          +-------+--------+
+          |                |
+          v                v
+     Discovery API    Search projection
+                      (OpenSearch planned)
+          |
+          v
+   AgentVerse Web / Mobile
+          |
+          v
+   Agent Browser (planned)
+   compatibility -> identity -> permissions
+   consent -> execution -> audit
+```
 
-- Java 25 LTS + Spring Boot 4.1.1 for the core API and registry.
-- PostgreSQL 18.6 as the source of truth; OpenSearch 3.9.0 is included as an optional local service for the planned search projection.
-- Python 3.14 + Scrapy 2.19.0 for descriptor normalization and future crawling.
-- React 19.3.1 + TypeScript 5.9.3 + Vite 8.3.5; Node.js 24 LTS.
-- Docker Compose for local development; GitHub Actions for CI.
+A discovered descriptor is **data, never an instruction**. The crawler must not execute a discovered agent or tool. Public metadata must never contain credentials, tokens or private customer data.
 
-The mobile frameworks and code-sharing strategy have not yet been selected.
+## Security model
 
-## Architecture and decisions
+1. Treat descriptors, pages, manifests and tool schemas as untrusted input.
+2. Keep discovery, declared metadata, observed status and verification evidence separate.
+3. Do not equate publisher identity with resource safety or protocol correctness.
+4. Never execute agents or tools during crawling or indexing.
+5. Apply strict SSRF controls before any future network fetch: DNS and address validation, redirect re-validation, connection-time destination checks, bounded timeouts/bytes/concurrency and domain budgets.
+6. Do not place secrets in resource metadata, search indexes, deep links, logs or URLs.
+7. Require explicit, scoped user authorization before consequential tool calls.
+8. Record auditable decisions and access events while minimizing sensitive payloads.
 
-- [Technology stack](docs/architecture/TECH_STACK.md)
-- [MVP scope and acceptance criteria](docs/architecture/MVP_SCOPE.md)
-- [Mobile experience and app-launch decision](docs/architecture/MOBILE_EXPERIENCE.md)
-- [ADR-0001: Initial technology stack](docs/decisions/ADR-0001-technology-stack.md)
-- [Contribution workflow](CONTRIBUTING.md)
-- [Local development guide](docs/DEVELOPMENT.md)
+See [Security policy](SECURITY.md) for reporting and handling vulnerabilities.
 
 ## Quick start
 
-Run the initial API, PostgreSQL database and web UI using Docker Desktop:
+Requirements: Docker Desktop with Compose, or the component-specific runtimes listed in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-    docker compose up --build
+```bash
+git clone https://github.com/AissaDev/agentverse-platform.git
+cd agentverse-platform
+docker compose up --build
+```
 
-Open http://localhost:5173. The API is available at http://localhost:8080/api/v1/resources, with health at http://localhost:8080/actuator/health.
+Open the web UI at http://localhost:5173. The API is available at http://localhost:8080/api/v1/resources and its health endpoint at http://localhost:8080/actuator/health.
 
-This initial slice includes three clearly-labelled demo resources. They are not live agents, MCP servers, or external API integrations. See [Local development](docs/DEVELOPMENT.md) for individual component commands, tests, and limitations.
+The seed catalogue contains synthetic demo records. They are not live agents or external integrations. Read [development notes](docs/DEVELOPMENT.md) before exposing any service outside localhost.
 
-## Security principles
+## Development
 
-- A discovered descriptor is untrusted data, never an instruction to execute.
-- Crawling does not execute discovered agents or tools.
-- Crawling respects access controls, applicable robots directives, terms, and rate limits.
-- Any future remote fetcher must defend against SSRF, including DNS rebinding, redirects and connection-time destination changes.
-- Secrets and private data are never placed in public resource metadata.
-- A listed resource is not automatically a verified or callable resource.
-- Publisher app links, Agent Browser hand-off links and publisher identity must be validated before launch.
-- The Agent Browser must check protocol compatibility and obtain required authorization; discovery alone never grants permission to call a resource.
+- [Contribution guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Development setup and test commands](docs/DEVELOPMENT.md)
+- [Technology stack](docs/architecture/TECH_STACK.md)
+- [MVP scope](docs/architecture/MVP_SCOPE.md)
+- [Mobile experience](docs/architecture/MOBILE_EXPERIENCE.md)
+- [Architecture decisions](docs/decisions/)
 
-## Development status
+All feature work should use a short-lived branch and a pull request into `main`. CI is expected to run API tests, crawler tests, frontend build and container validation.
 
-The initial runnable vertical slice contains a read-only resource search API backed by PostgreSQL, a descriptor normalizer with fixture tests, and the first React search UI. The live network crawler, OpenSearch query adapter, publication write API, Agent Store commerce, both mobile apps, and Agent Browser connection flows remain to be implemented.
+## Roadmap
 
-All feature work goes through a short-lived branch and pull request targeting the main branch. The maintainer reviews and tests before merge. See [CONTRIBUTING.md](CONTRIBUTING.md).
+1. Review and merge hardened authenticated metadata ingestion.
+2. Build the first proper Agent Browser session model: resource compatibility, identity and scoped permission records, explicit consent, and append-only audit events. Initially keep execution disabled.
+3. Add source-adapter abstractions and a fetcher only after a dedicated SSRF design and test suite.
+4. Connect an OpenSearch projection and reconciliation/rebuild path.
+5. Add publisher lifecycle and public write/publish workflows.
+6. Develop mobile clients and multi-agent orchestration as separate, independently reviewable workstreams.
+
+## Contributing
+
+Issues, design feedback, documentation improvements and code contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the security rules. For security-sensitive reports, use the private reporting process described in [SECURITY.md](SECURITY.md).
+
+## License
+
+AgentVerse is distributed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE). Third-party dependencies and separately licensed assets remain subject to their own licenses.
