@@ -111,3 +111,9 @@ Issues, design feedback, documentation improvements and code contributions are w
 ## License
 
 AgentVerse is distributed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE). Third-party dependencies and separately licensed assets remain subject to their own licenses.
+
+## Project discovery
+
+AgentVerse is an open-source AI agent discovery and governance platform for finding AI agents, MCP servers and APIs, inspecting declared capabilities and provenance, and applying human-governed access controls. It explores agent registries, MCP discovery, resource metadata, evidence-based trust, scoped permissions and auditable agent ecosystems. Discovery metadata is not proof of safety, and the current project does not execute remote agents or tools.
+
+<!-- search-discovery-summary -->
