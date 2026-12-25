@@ -96,3 +96,28 @@ The Vite dev server proxies API requests to http://localhost:8080, so start Post
 - Crawler network fetching, source scheduling, deduplication against a live global index, and discovery adapters are not implemented yet.
 - Agent Browser connectivity, provider OAuth, credential vaulting, and tool invocation are out of scope for this slice.
 - Do not expose the development Compose configuration to an untrusted network.
+
+## Agent Browser governance control plane
+
+The first governance API increment stores short-lived browser sessions, explicit permission scopes, consent timestamps and append-only audit events. It does not execute remote agents or tools.
+
+The API requires both:
+- `AGENTVERSE_BROWSER_GATEWAY_SECRET`: a random secret of at least 32 bytes, configured only on the API and trusted gateway.
+- `X-AgentVerse-Principal`: a stable user identity asserted by that trusted gateway after authenticating the user.
+
+The principal header is **not authentication by itself**. Never let a browser, public reverse proxy or untrusted client set this header directly. The current shared-secret boundary is an integration seam, not a substitute for OIDC, a production gateway, or per-user authorization. Do not expose these endpoints publicly until those components exist and are independently reviewed.
+
+Set the secret in PowerShell before starting Compose:
+
+    $env:AGENTVERSE_BROWSER_GATEWAY_SECRET = "replace-with-a-different-long-random-secret"
+    docker compose up --build
+
+Endpoints:
+- `POST /api/v1/browser/sessions` — create a short-lived session for an independently VERIFIED resource, with 1–20 explicit scopes and a 5–60 minute TTL.
+- `GET /api/v1/browser/sessions/{id}` — read a session belonging to the authenticated principal.
+- `POST /api/v1/browser/sessions/{id}/consent` — record explicit consent by that same principal.
+- `POST /api/v1/browser/sessions/{id}/revoke` — revoke the session.
+
+Every state transition writes an audit event. The database migration prevents audit-row updates and deletes. Session creation fails closed for resources that have not been independently marked VERIFIED. The ingestion API always writes DISCOVERED and cannot promote a resource to VERIFIED.
+
+**Execution remains disabled.** A consented session is not an execution token. A later milestone must add OIDC-backed identity, protocol compatibility evidence, a permission policy engine, isolated execution, secret management, rate limits and dedicated security tests before any invocation endpoint is introduced.
