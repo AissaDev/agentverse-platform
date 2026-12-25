@@ -89,7 +89,7 @@ class BrowserSessionControllerTest {
                 .andExpect(jsonPath("$.state", is("CREATED")))
                 .andReturn().getResponse().getContentAsString();
 
-        String sessionId = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).get("id").asText();
+        String sessionId = response.split("\"id\":\"")[1].split("\"")[0];
         mockMvc.perform(get(ENDPOINT + "/" + sessionId)
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", "user:bob"))
@@ -121,7 +121,7 @@ class BrowserSessionControllerTest {
                         .content(requestJson()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        String sessionId = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).get("id").asText();
+        String sessionId = response.split("\"id\":\"")[1].split("\"")[0];
         jdbcTemplate.update("UPDATE agent_browser_session SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1' MINUTE WHERE id = ?", sessionId);
 
         mockMvc.perform(post(ENDPOINT + "/" + sessionId + "/consent")
