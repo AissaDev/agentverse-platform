@@ -11,9 +11,9 @@
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Early development" />
 </p>
 
-**AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It aims to provide a neutral discovery registry and, progressively, a secure workspace for interacting with compatible resources.
+**AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It provides a neutral discovery registry and is being extended toward a secure, human-governed workspace for compatible resources.
 
-> **Project status:** early development. The current runnable slice provides a read-only discovery API and a first web interface. Authenticated metadata ingestion is available in an open pull request. This is not a production security product and does not yet execute remote agents or tools.
+> **Project status:** early development. The current runnable slice provides a read-only discovery API, a first web interface and authenticated metadata ingestion. It does not execute remote agents or tools.
 
 ## Why AgentVerse?
 
@@ -32,15 +32,15 @@ AgentVerse is being built around that distinction:
 | Area | Purpose | Status |
 | --- | --- | --- |
 | Universal Agent Search | Search agents, MCP servers and APIs by capability | Initial web/API slice |
-| Discovery Crawler | Discover public descriptors and normalize metadata | Local descriptor normalizer; network fetching not implemented |
+| Discovery Crawler | Normalize local descriptors and submit metadata | Local JSON parser and authenticated submission; network fetching not implemented |
 | Agent Registry | Canonical identity, provenance, lifecycle and evidence | Initial PostgreSQL read model |
 | Discovery API | Versioned REST/JSON search and details | Initial read API |
-| Authenticated ingestion | Submit normalized metadata to the registry | Pull request #4; CI passing, review/merge pending |
+| Authenticated ingestion | Submit normalized metadata to the registry | Implemented; shared-secret protected |
 | Agent Store | Publisher onboarding, publication and later distribution | Planned |
-| Agent Browser | Isolated interaction client for supported protocols | Prototype/reference design; no remote invocation |
+| Agent Browser | Governed interaction client for supported protocols | Security architecture in progress; remote invocation disabled |
 | AgentVerse Mobile | Mobile discovery and resource hand-off | Product design only |
 | Agent Browser Mobile | Companion secure client | Product design only |
-| Multi-agent orchestration | Human-governed composition of agent capabilities | Prototype/reference design |
+| Multi-agent orchestration | Human-governed composition of agent capabilities | Planned |
 
 ## Architecture at a glance
 
@@ -67,7 +67,7 @@ Public sources / repositories / descriptors
           v
    Agent Browser (planned)
    compatibility -> identity -> permissions
-   consent -> execution -> audit
+   consent -> controlled invocation -> audit
 ```
 
 A discovered descriptor is **data, never an instruction**. The crawler must not execute a discovered agent or tool. Public metadata must never contain credentials, tokens or private customer data.
@@ -82,8 +82,9 @@ A discovered descriptor is **data, never an instruction**. The crawler must not 
 6. Do not place secrets in resource metadata, search indexes, deep links, logs or URLs.
 7. Require explicit, scoped user authorization before consequential tool calls.
 8. Record auditable decisions and access events while minimizing sensitive payloads.
+9. Fail closed: missing identity, expired authorization or unavailable policy checks must deny execution.
 
-See [Security policy](SECURITY.md) for reporting and handling vulnerabilities.
+See [Security policy](SECURITY.md) and [ADR-0002: Agent Browser security foundation](docs/decisions/ADR-0002-agent-browser-security-foundation.md).
 
 ## Quick start
 
@@ -109,12 +110,12 @@ The seed catalogue contains synthetic demo records. They are not live agents or 
 - [Mobile experience](docs/architecture/MOBILE_EXPERIENCE.md)
 - [Architecture decisions](docs/decisions/)
 
-All feature work should use a short-lived branch and a pull request into `main`. CI is expected to run API tests, crawler tests, frontend build and container validation.
+All feature work should use a short-lived branch and a pull request into `main`. CI validates API tests, crawler tests, frontend build and container validation.
 
 ## Roadmap
 
-1. Review and merge hardened authenticated metadata ingestion.
-2. Build the first proper Agent Browser session model: resource compatibility, identity and scoped permission records, explicit consent, and append-only audit events. Initially keep execution disabled.
+1. Harden the discovery and ingestion pipeline; ingestion remains metadata-only and never certifies a resource.
+2. Implement the Agent Browser security foundation: session lifecycle, scoped permissions, explicit consent and append-only audit events. Keep execution disabled until the enforcement layer and threat tests are complete.
 3. Add source-adapter abstractions and a fetcher only after a dedicated SSRF design and test suite.
 4. Connect an OpenSearch projection and reconciliation/rebuild path.
 5. Add publisher lifecycle and public write/publish workflows.
