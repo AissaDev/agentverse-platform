@@ -57,9 +57,29 @@ class BrowserSessionControllerTest {
     }
 
     @Test
+    void rejectsNullAndDuplicatePermissionScopes() throws Exception {
+        jdbcTemplate.update("UPDATE agent_resource SET verification_status = 'VERIFIED' WHERE id = ?", RESOURCE_ID);
+        mockMvc.perform(post(ENDPOINT)
+                        .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
+                        .header("X-AgentVerse-Principal", PRINCIPAL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"resourceId":"%s","permissions":["tools:read",null],"ttlMinutes":15}
+                                """.formatted(RESOURCE_ID)))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(ENDPOINT)
+                        .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
+                        .header("X-AgentVerse-Principal", PRINCIPAL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"resourceId":"%s","permissions":["tools:read","tools:read"],"ttlMinutes":15}
+                                """.formatted(RESOURCE_ID)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void recordsExplicitConsentAndAllowsThePrincipalToRevokeTheSession() throws Exception {
         jdbcTemplate.update("UPDATE agent_resource SET verification_status = 'VERIFIED' WHERE id = ?", RESOURCE_ID);
-
         String response = mockMvc.perform(post(ENDPOINT)
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", PRINCIPAL)
@@ -69,20 +89,17 @@ class BrowserSessionControllerTest {
                 .andExpect(jsonPath("$.state", is("CREATED")))
                 .andReturn().getResponse().getContentAsString();
 
-        String sessionId = response.split("\"id\":\"")[1].split("\"")[0];
-
+        String sessionId = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).get("id").asText();
         mockMvc.perform(get(ENDPOINT + "/" + sessionId)
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", "user:bob"))
                 .andExpect(status().isBadRequest());
-
         mockMvc.perform(post(ENDPOINT + "/" + sessionId + "/consent")
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", PRINCIPAL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.state", is("CONSENTED")))
                 .andExpect(jsonPath("$.consentedAt").isNotEmpty());
-
         mockMvc.perform(post(ENDPOINT + "/" + sessionId + "/revoke")
                         .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
                         .header("X-AgentVerse-Principal", PRINCIPAL))
@@ -90,9 +107,33 @@ class BrowserSessionControllerTest {
                 .andExpect(jsonPath("$.state", is("REVOKED")));
 
         Integer auditEvents = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM agent_browser_audit_event WHERE session_id = ?",
-                Integer.class, sessionId);
+                "SELECT COUNT(*) FROM agent_browser_audit_event WHERE session_id = ?", Integer.class, sessionId);
         org.assertj.core.api.Assertions.assertThat(auditEvents).isEqualTo(3);
+    }
+
+    @Test
+    void persistsExpiryAndAuditEventWhenConsentArrivesAfterDeadline() throws Exception {
+        jdbcTemplate.update("UPDATE agent_resource SET verification_status = 'VERIFIED' WHERE id = ?", RESOURCE_ID);
+        String response = mockMvc.perform(post(ENDPOINT)
+                        .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
+                        .header("X-AgentVerse-Principal", PRINCIPAL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestJson()))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String sessionId = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response).get("id").asText();
+        jdbcTemplate.update("UPDATE agent_browser_session SET expires_at = CURRENT_TIMESTAMP - INTERVAL '1' MINUTE WHERE id = ?", sessionId);
+
+        mockMvc.perform(post(ENDPOINT + "/" + sessionId + "/consent")
+                        .header("X-AgentVerse-Gateway-Key", GATEWAY_KEY)
+                        .header("X-AgentVerse-Principal", PRINCIPAL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state", is("EXPIRED")));
+
+        Integer auditEvents = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM agent_browser_audit_event WHERE session_id = ? AND event_type = 'SESSION_EXPIRED'",
+                Integer.class, sessionId);
+        org.assertj.core.api.Assertions.assertThat(auditEvents).isEqualTo(1);
     }
 
     private String requestJson() {
