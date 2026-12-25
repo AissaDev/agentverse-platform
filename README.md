@@ -11,6 +11,10 @@
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Early development" />
 </p>
 
+<p align="center">
+  <img src="docs/assets/agentverse-hero.svg" alt="AgentVerse — trusted AI agent ecosystem" width="100%" />
+</p>
+
 **AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It provides a neutral discovery registry and is being extended toward a secure, human-governed workspace for compatible resources.
 
 > **Project status:** early development. The current runnable slice provides a searchable discovery API and first web interface, authenticated metadata ingestion, and an initial Agent Browser governance control plane. This is not a production security product and does not execute remote agents or tools.
