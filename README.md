@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml"><img src="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0 license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-red.svg" alt="MITNC-1.0 license" /></a>
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Early development" />
 </p>
 
@@ -15,7 +15,7 @@
   <img src="docs/assets/agentverse-hero.svg" alt="AgentVerse — trusted AI agent ecosystem" width="100%" />
 </p>
 
-**AgentVerse** is an open-source platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It provides a neutral discovery registry and is being extended toward a secure, human-governed workspace for compatible resources.
+**AgentVerse** is a source-available platform for discovering, indexing and evaluating AI agents, MCP servers, APIs and agentic resources. It provides a neutral discovery registry and is being extended toward a secure, human-governed workspace for compatible resources.
 
 > **Project status:** early development. The current runnable slice provides a searchable discovery API and first web interface, authenticated metadata ingestion, and an initial Agent Browser governance control plane. This is not a production security product and does not execute remote agents or tools.
 
@@ -110,10 +110,10 @@ Issues, design feedback, documentation improvements and code contributions are w
 
 ## License
 
-AgentVerse is distributed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE). Third-party dependencies and separately licensed assets remain subject to their own licenses.
+AgentVerse is distributed under the **MIT + NO CLAUDE License (MITNC-1.0)**. See [LICENSE](LICENSE). This is a source-available custom license, not an OSI-approved open-source license. Third-party dependencies and separately licensed assets remain subject to their own licenses.
 
 ## Project discovery
 
-AgentVerse is an open-source AI agent discovery and governance platform for finding AI agents, MCP servers and APIs, inspecting declared capabilities and provenance, and applying human-governed access controls. It explores agent registries, MCP discovery, resource metadata, evidence-based trust, scoped permissions and auditable agent ecosystems. Discovery metadata is not proof of safety, and the current project does not execute remote agents or tools.
+AgentVerse is a source-available AI agent discovery and governance platform for finding AI agents, MCP servers and APIs, inspecting declared capabilities and provenance, and applying human-governed access controls. It explores agent registries, MCP discovery, resource metadata, evidence-based trust, scoped permissions and auditable agent ecosystems. Discovery metadata is not proof of safety, and the current project does not execute remote agents or tools.
 
 <!-- search-discovery-summary -->
