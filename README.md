@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml"><img src="https://github.com/AissaDev/agentverse-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="GPL-3.0 license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license" /></a>
   <img src="https://img.shields.io/badge/status-early%20development-orange" alt="Early development" />
 </p>
 
@@ -110,7 +110,7 @@ Issues, design feedback, documentation improvements and code contributions are w
 
 ## License
 
-AgentVerse is distributed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE). Third-party dependencies and separately licensed assets remain subject to their own licenses.
+AgentVerse is distributed under the **MIT License**. See [LICENSE](LICENSE). Third-party dependencies and separately licensed assets remain subject to their own licenses.
 
 ## Project discovery
 
